@@ -1,0 +1,513 @@
+<!DOCTYPE html><html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12"><title>AI Camera Pro</title><style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #080b12;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+    color: #67e8f9;
+}
+
+.status {
+    font-size: 11px;
+    color: #4ade80;
+}
+
+.camera-container {
+    width: 100%;
+    position: relative;
+    background: #151a24;
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    max-height: 65vh;
+}
+
+video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.camera-overlay {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.badge {
+    background: #0009;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 35px;
+    padding: 25px 10px;
+}
+
+.capture-btn {
+    width: 75px;
+    height: 75px;
+    border: 5px solid #67e8f9;
+    border-radius: 50%;
+    background: white;
+    cursor: pointer;
+}
+
+.small-btn {
+    background: #202938;
+    border: none;
+    color: white;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.panel {
+    margin: 10px 15px;
+    padding: 18px;
+    background: #121925;
+    border: 1px solid #273345;
+    border-radius: 15px;
+}
+
+.panel h3 {
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.setting {
+    margin-bottom: 18px;
+}
+
+.setting label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 9px;
+    color: #cbd5e1;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #22d3ee;
+}
+
+select {
+    width: 100%;
+    padding: 12px;
+    background: #202938;
+    color: white;
+    border: 1px solid #334155;
+    border-radius: 8px;
+}
+
+.action-btn {
+    width: 100%;
+    padding: 14px;
+    background: #0891b2;
+    border: none;
+    border-radius: 9px;
+    color: white;
+    font-weight: bold;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.action-btn:disabled {
+    opacity: 0.5;
+}
+
+.secondary {
+    background: #263449;
+}
+
+.preview-area {
+    display: none;
+    padding: 15px;
+}
+
+.preview-area img {
+    width: 100%;
+    border-radius: 12px;
+    margin-top: 10px;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.result-grid div {
+    min-width: 0;
+}
+
+.result-grid p {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 8px;
+}
+
+.progress {
+    display: none;
+    margin-top: 15px;
+    color: #67e8f9;
+    font-size: 12px;
+    text-align: center;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    font-size: 10px;
+    color: #64748b;
+}
+
+</style></head><body><header>
+    <div class="logo">✦ AI CAMERA PRO</div>
+    <div class="status">● CAMERA READY</div>
+</header><div class="camera-container"><video id="camera" autoplay playsinline muted></video>
+
+<div class="camera-overlay">
+    <div class="badge" id="cameraStatus">LIVE CAMERA</div>
+    <div class="badge">AI MODE</div>
+</div>
+
+</div><div class="controls"><button class="small-btn" id="switchCamera">↻</button>
+
+<button class="capture-btn" id="capture"></button>
+
+<button class="small-btn" id="enhanceShortcut">✦</button>
+
+</div><div class="panel"><h3>CAMERA SETTINGS</h3>
+
+<div class="setting">
+
+    <label>
+        Capture Resolution
+    </label>
+
+    <select id="resolution">
+        <option value="high">High Quality</option>
+        <option value="medium">Balanced</option>
+    </select>
+
+</div>
+
+<div class="setting">
+
+    <label>
+        AI Enhancement Strength
+        <span id="strengthValue">50%</span>
+    </label>
+
+    <input
+        type="range"
+        id="strength"
+        min="0"
+        max="100"
+        value="50"
+    >
+
+</div>
+
+<div class="setting">
+
+    <label>Enhancement Mode</label>
+
+    <select id="mode">
+        <option value="natural">Natural Photography</option>
+        <option value="detail">Detail Enhancement</option>
+        <option value="lowlight">Low Light</option>
+    </select>
+
+</div>
+
+</div><div class="panel"><h3>AI PROCESSING</h3>
+
+<button class="action-btn" id="enhance">
+    ✦ ENHANCE PHOTO
+</button>
+
+<button class="action-btn secondary" id="save">
+    ↓ SAVE TO GALLERY
+</button>
+
+<div class="progress" id="progress">
+    Processing image...
+</div>
+
+</div><div class="preview-area" id="previewArea"><h3>PHOTO COMPARISON</h3>
+
+<div class="result-grid">
+
+    <div>
+        <p>ORIGINAL</p>
+        <img id="originalPreview">
+    </div>
+
+    <div>
+        <p>ENHANCED</p>
+        <img id="enhancedPreview">
+    </div>
+
+</div>
+
+</div><canvas id="canvas" style="display:none"></canvas>
+
+<footer>
+    AI CAMERA PRO • HYBRID IMAGE ENHANCEMENT
+</footer><script>
+
+const video = document.getElementById("camera");
+const canvas = document.getElementById("canvas");
+
+let stream = null;
+let facingMode = "environment";
+
+let originalImage = null;
+let enhancedImage = null;
+
+let capturedBlob = null;
+
+async function startCamera() {
+
+    try {
+
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+
+        stream = await navigator.mediaDevices.getUserMedia({
+
+            video: {
+                facingMode: facingMode,
+                width: { ideal: 1920 },
+                height: { ideal: 1080 }
+            },
+
+            audio: false
+
+        });
+
+        video.srcObject = stream;
+
+        document.getElementById("cameraStatus").textContent =
+            "CAMERA ACTIVE";
+
+    } catch (error) {
+
+        alert("Tidak dapat mengakses kamera: " + error.message);
+
+    }
+
+}
+
+document.getElementById("switchCamera").onclick = () => {
+
+    facingMode =
+        facingMode === "environment"
+        ? "user"
+        : "environment";
+
+    startCamera();
+
+};
+
+document.getElementById("capture").onclick = () => {
+
+    if (!video.videoWidth) {
+        alert("Kamera belum siap.");
+        return;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    canvas.toBlob(blob => {
+
+        if (!blob) {
+            alert("Gagal mengambil foto.");
+            return;
+        }
+
+        capturedBlob = blob;
+
+        originalImage = URL.createObjectURL(blob);
+
+        enhancedImage = null;
+
+        document.getElementById("originalPreview").src =
+            originalImage;
+
+        document.getElementById("enhancedPreview").src =
+            originalImage;
+
+        document.getElementById("previewArea").style.display =
+            "block";
+
+    }, "image/jpeg", 0.95);
+
+};
+
+document.getElementById("strength").oninput = function() {
+
+    document.getElementById("strengthValue").textContent =
+        this.value + "%";
+
+};
+
+async function localEnhancement() {
+
+    if (!capturedBlob) {
+        alert("Ambil foto terlebih dahulu.");
+        return;
+    }
+
+    const strength =
+        Number(document.getElementById("strength").value) / 100;
+
+    const mode =
+        document.getElementById("mode").value;
+
+    const image = new Image();
+
+    image.src = originalImage;
+
+    await new Promise(resolve => {
+        image.onload = resolve;
+    });
+
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.filter = `
+        contrast(${1 + strength * 0.12})
+        saturate(${1 + strength * 0.08})
+        brightness(${1 + strength * 0.03})
+    `;
+
+    ctx.drawImage(image, 0, 0);
+
+    ctx.filter = "none";
+
+    const blob = await new Promise(resolve => {
+        canvas.toBlob(resolve, "image/jpeg", 0.97);
+    });
+
+    enhancedImage = URL.createObjectURL(blob);
+
+    document.getElementById("enhancedPreview").src =
+        enhancedImage;
+
+}
+
+document.getElementById("enhance").onclick = async () => {
+
+    if (!capturedBlob) {
+        alert("Silakan ambil foto terlebih dahulu.");
+        return;
+    }
+
+    const progress = document.getElementById("progress");
+
+    progress.style.display = "block";
+    progress.textContent = "Applying local enhancement...";
+
+    try {
+
+        await localEnhancement();
+
+        progress.textContent =
+            "Local enhancement completed.";
+
+    } catch (error) {
+
+        progress.textContent =
+            "Enhancement failed: " + error.message;
+
+    }
+
+};
+
+document.getElementById("enhanceShortcut").onclick = () => {
+
+    document.getElementById("enhance").click();
+
+};
+
+document.getElementById("save").onclick = async () => {
+
+    if (!enhancedImage && !capturedBlob) {
+        alert("Belum ada foto.");
+        return;
+    }
+
+    const imageUrl = enhancedImage || originalImage;
+
+    const response = await fetch(imageUrl);
+
+    const blob = await response.blob();
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "AI_Camera_Enhanced_" +
+        Date.now() + ".jpg";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+};
+
+startCamera();
+
+</script></body>
+</html>
